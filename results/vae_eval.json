@@ -1,0 +1,12 @@
+{
+  "num_images": 5000,
+  "psnr_db": 31.193,
+  "lpips_vgg": 0.0473,
+  "rfid": 6.517975280522165,
+  "latent_shape": [
+    4,
+    16,
+    16
+  ],
+  "vae_parameters": "13.9M"
+}

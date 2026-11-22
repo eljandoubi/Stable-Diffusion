@@ -1,0 +1,11 @@
+{
+  "num_images": 5000,
+  "num_steps": 50,
+  "guidance_scale": 1.0,
+  "ema": true,
+  "sampling_seconds": 202.3,
+  "ldm_parameters": "32.9M",
+  "vae_parameters": "13.9M",
+  "device": "Tesla T4",
+  "fid": 22.375427998145966
+}
