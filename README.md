@@ -48,7 +48,7 @@ uv sync --extra eval
 
 ## Usage
 
-The CelebA 64 x 64 setting, in three steps. On a T4 add `ACCELERATE_MIXED_PRECISION=fp16` (the default config asks for bf16).
+The CelebA 64 x 64 setting, in three steps. On a T4, which has no native bf16, add `--mixed_precision fp16` to both `accelerate launch` commands: the config file asks for bf16, and the `ACCELERATE_MIXED_PRECISION` variable does not override it (an autoencoder step took 1.4 s in bf16 and 0.25 s in fp16 on a T4).
 
 ```bash
 # 1. autoencoder, 10000 steps at batch size 32
