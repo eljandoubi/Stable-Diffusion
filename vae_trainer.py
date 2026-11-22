@@ -454,5 +454,6 @@ while train:
             train = False
             break
 
+progress_bar.close()
 accelerator.wait_for_everyone()
 accelerator.end_training()

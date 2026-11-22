@@ -302,6 +302,7 @@ def train(args: argparse.Namespace) -> None:
             if global_step >= total_steps:
                 break
 
+    progress_bar.close()
     accelerator.wait_for_everyone()
     accelerator.end_training()
 
