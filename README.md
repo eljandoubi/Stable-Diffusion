@@ -7,7 +7,7 @@ Latent diffusion from scratch in PyTorch: a KL autoencoder trained with an L1 + 
 - [What is in the repository](#what-is-in-the-repository)
 - [Installation](#installation)
 - [Usage](#usage)
-- [Status](#status)
+- [Results](#results)
 - [LPIPS evaluation](#lpips-evaluation-on-the-validation-sets)
 - [Development](#development)
 
@@ -78,9 +78,32 @@ uv run ldm_sample.py --model_config configs/celeba64.yaml \
 
 `eval_vae.py` writes `vae_eval.json` (PSNR, LPIPS-VGG, rFID of the reconstructions) and `ldm_sample.py` writes `ldm_eval.json` (FID, sampling time) and a grid of 64 samples.
 
-## Status
+## Results
 
-The pipeline runs end to end in the tests on CPU, and every stage (autoencoder, diffusion model, sampling, PSNR / LPIPS / FID scripts) ran for a 30-step smoke test on a Colab T4. The full CelebA run above has not been completed, so this README reports no PSNR or FID for trained models yet. The only measured result is the LPIPS reproduction below.
+One run of the three steps above on CelebA 64 x 64 (202,599 images), on a free Colab T4 in fp16, with one seed. The budgets are small: the autoencoder saw every image 1.6 times (10,000 steps at batch size 32, 40 minutes) and the diffusion model 4.7 times (15,000 steps at batch size 64, one hour). The tests also run the whole pipeline end to end on CPU.
+
+| Model | Parameters | Metric | Value |
+|---|---:|---|---:|
+| Autoencoder (4 x 16 x 16 latent) | 13.9M | PSNR | 31.19 dB |
+| | | LPIPS-VGG | 0.0473 |
+| | | rFID | 6.52 |
+| Diffusion model (50 DDIM steps, EMA weights, no guidance) | 32.9M | FID | 22.38 |
+
+Every metric uses 5,000 images. Generating the 5,000 samples, decoder included, took 202 s on the T4 (about 25 images per second). The raw numbers are in [results/vae_eval.json](results/vae_eval.json) and [results/ldm_eval.json](results/ldm_eval.json). The trained weights are not part of the repository.
+
+![Originals and reconstructions](results/vae_reconstructions.png)
+
+Top row: images. Bottom row: their reconstructions after 9,000 training steps.
+
+![64 samples](results/samples.png)
+
+64 samples from the EMA weights (seed 0).
+
+How to read these numbers:
+
+- **Training images only.** The dataset has a single split, so the autoencoder is scored on images it was trained on and the real images of the FID are training images too. None of these numbers is held out.
+- **FID on 5,000 images.** With 5,000 images on each side the FID is biased upwards compared with the usual 50,000, so 22.4 cannot be compared with published values. It is meant to compare runs of this code with each other.
+- **One run.** One seed, no ablation, and neither the number of DDIM steps nor the loss weights were tuned. The autoencoder is trained without the PatchGAN term (`use_patchgan: False`) and the diffusion model is unconditional, so guidance is off.
 
 ## LPIPS evaluation on the validation sets
 
